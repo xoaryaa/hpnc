@@ -8,7 +8,7 @@ where memory faults corrupt model weights; here the same question is asked of an
 
 ## Phase 1: serial foundations
 
-- [ ] Project skeleton: README, Makefile (`make`, `make test`, `make clean`, OpenMP on/off), source layout
+- [x] Project skeleton: README, Makefile (`make`, `make test`, `make clean`, OpenMP on/off), source layout
 - [ ] Small unit-test runner, so every kernel is checked as it is written
 - [ ] Compressed sparse row (CSR) matrix type with validation
 - [ ] Assemble the 5-point Laplacian on an n×n interior grid with Dirichlet boundary (`poisson2d`)
