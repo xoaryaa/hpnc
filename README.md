@@ -16,8 +16,11 @@ make test         # build and run the unit tests (also accepts OPENMP=0)
 make clean
 ```
 
+`make test` prints PASS, FAIL or TODO for each test; TODO marks a declared function that is not
+implemented yet and does not fail the run. `build/omp/run_tests <substring>` runs a subset.
+
 ## Layout
 
 - `include/hpnc/` – public headers
 - `src/` – library sources and the `hpnc` driver (`src/main.cpp`)
-- `tests/` – unit tests
+- `tests/` – unit tests (`TEST`, `CHECK`, `CHECK_NEAR` from `tests/test.hpp`)
