@@ -12,7 +12,7 @@ where memory faults corrupt model weights; here the same question is asked of an
 - [x] Small unit-test runner, so every kernel is checked as it is written
 - [x] Compressed sparse row (CSR) matrix type with validation
 - [ ] Assemble the 5-point Laplacian on an n×n interior grid with Dirichlet boundary (`poisson2d`)
-- [ ] Matrix Market export and a scipy cross-check for debugging
+- [x] Matrix Market export and a scipy cross-check for debugging
 - [ ] Serial CSR sparse matrix-vector product (SpMV), tested against a dense reference
 - [ ] Vector kernels: `dot`, `axpy`, `nrm2`
 - [ ] Unpreconditioned CG: relative-residual stopping test, iteration count and residual history,

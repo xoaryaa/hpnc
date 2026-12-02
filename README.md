@@ -19,8 +19,19 @@ make clean
 `make test` prints PASS, FAIL or TODO for each test; TODO marks a declared function that is not
 implemented yet and does not fail the run. `build/omp/run_tests <substring>` runs a subset.
 
+## Debugging the matrix
+
+`hpnc poisson-mtx N FILE` writes the Poisson matrix in Matrix Market format, and
+`scripts/check_poisson.py FILE N` compares it entry by entry with a scipy reference
+(needs Python 3 with scipy):
+
+```sh
+build/omp/hpnc poisson-mtx 8 A.mtx && python3 scripts/check_poisson.py A.mtx 8
+```
+
 ## Layout
 
 - `include/hpnc/` – public headers
 - `src/` – library sources and the `hpnc` driver (`src/main.cpp`)
+- `scripts/` – Python helpers (scipy cross-check)
 - `tests/` – unit tests (`TEST`, `CHECK`, `CHECK_NEAR` from `tests/test.hpp`)
