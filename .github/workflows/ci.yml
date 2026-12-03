@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: g++, openmp: 1 }
+          - { compiler: g++, openmp: 0 }
+          - { compiler: clang++, openmp: 0 }
+    name: ${{ matrix.compiler }} OPENMP=${{ matrix.openmp }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (warnings are errors)
+        run: make CXX=${{ matrix.compiler }} OPENMP=${{ matrix.openmp }} CXXFLAGS="-O2 -g -Werror"
+      - name: Unit tests
+        run: make test CXX=${{ matrix.compiler }} OPENMP=${{ matrix.openmp }} CXXFLAGS="-O2 -g -Werror"

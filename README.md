@@ -18,6 +18,9 @@ make clean
 
 `make test` prints PASS, FAIL or TODO for each test; TODO marks a declared function that is not
 implemented yet and does not fail the run. `build/omp/run_tests <substring>` runs a subset.
+Extra compiler flags can be passed on the command line, e.g. `make CXXFLAGS="-O3 -Werror"`;
+the required flags are always added. Every push to `main` is built and tested with warnings as
+errors (GCC with and without OpenMP, Clang serial) by `.github/workflows/ci.yml`.
 
 ## Debugging the matrix
 

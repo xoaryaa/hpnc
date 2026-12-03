@@ -1,12 +1,13 @@
 # Build:  make            (OpenMP on)
 #         make OPENMP=0   (serial build)
 # Tests:  make test [OPENMP=0]
+# Extra flags on the command line are kept: make CXXFLAGS="-O3 -Werror"
 OPENMP   ?= 1
 CXXFLAGS ?= -O2 -g
-CXXFLAGS += -std=c++17 -Wall -Wextra -Wpedantic -Iinclude
+override CXXFLAGS += -std=c++17 -Wall -Wextra -Wpedantic -Iinclude
 ifeq ($(OPENMP),1)
-  CXXFLAGS += -fopenmp
-  LDFLAGS  += -fopenmp
+  override CXXFLAGS += -fopenmp
+  override LDFLAGS  += -fopenmp
   BUILD    := build/omp
 else
   BUILD    := build/serial
