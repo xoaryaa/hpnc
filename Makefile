@@ -10,6 +10,7 @@ ifeq ($(OPENMP),1)
   override LDFLAGS  += -fopenmp
   BUILD    := build/omp
 else
+  override CXXFLAGS += -Wno-unknown-pragmas   # omp pragmas are ignored in the serial build
   BUILD    := build/serial
 endif
 
