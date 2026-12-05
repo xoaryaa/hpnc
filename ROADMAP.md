@@ -24,7 +24,7 @@ where memory faults corrupt model weights; here the same question is asked of an
 
 - [ ] Thread-scaling harness (strong scaling of SpMV and of a full CG solve)
 - [ ] OpenMP SpMV and vector kernels, with reductions, matching the serial results to rounding
-- [ ] Memory-bandwidth microbenchmark (STREAM-style copy and triad)
+- [x] Memory-bandwidth microbenchmark (STREAM-style copy and triad)
 - [ ] Performance model: bytes and flops per SpMV and per CG iteration, arithmetic intensity,
       and the roofline prediction for my machine (`docs/performance.md`)
 - [ ] Roofline plot with measured points

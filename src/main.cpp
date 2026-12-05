@@ -1,36 +1,70 @@
 #include "hpnc/mmio.hpp"
 #include "hpnc/poisson.hpp"
+#include "hpnc/stream.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <stdexcept>
 #include <string>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
 
+static int max_threads() {
+#ifdef _OPENMP
+    return omp_get_max_threads();
+#else
+    return 1;
+#endif
+}
+
 static int usage() {
     std::fprintf(stderr,
                  "usage: hpnc                      print build info\n"
-                 "       hpnc poisson-mtx N FILE   write poisson2d(N) to FILE (Matrix Market)\n");
+                 "       hpnc poisson-mtx N FILE   write poisson2d(N) to FILE (Matrix Market)\n"
+                 "       hpnc stream [N [REPS]]    STREAM copy/triad bandwidth, one CSV row\n"
+                 "                                 (default N = 2^25 doubles per array, REPS = 10)\n");
     return 2;
+}
+
+// Parses a positive integer argument; rejects trailing junk, zero and negatives.
+static long long parse_positive(const char* s, const char* what) {
+    char* end = nullptr;
+    const long long v = std::strtoll(s, &end, 10);
+    if (end == s || *end != '\0' || v <= 0) throw std::invalid_argument(std::string("bad ") + what + ": " + s);
+    return v;
+}
+
+static int run_stream(int argc, char** argv) {
+    const long long n = argc > 2 ? parse_positive(argv[2], "N") : (1LL << 25);
+    const long long reps = argc > 3 ? parse_positive(argv[3], "REPS") : 10;
+    if (reps > 1000000) throw std::invalid_argument("bad REPS: at most 1000000");
+    const auto r = hpnc::stream_bench(static_cast<std::size_t>(n), static_cast<int>(reps));
+    std::printf("threads,n,reps,copy_gbs,triad_gbs\n%d,%lld,%lld,%.2f,%.2f\n", max_threads(), n, reps,
+                r.copy_gbs, r.triad_gbs);
+    return 0;
 }
 
 int main(int argc, char** argv) {
     if (argc == 1) {
 #ifdef _OPENMP
-        std::printf("hpnc: OpenMP enabled, max threads = %d\n", omp_get_max_threads());
+        std::printf("hpnc: OpenMP enabled, max threads = %d\n", max_threads());
 #else
         std::printf("hpnc: serial build (OpenMP disabled)\n");
 #endif
         return 0;
     }
-    if (std::string(argv[1]) != "poisson-mtx" || argc != 4) return usage();
+    const std::string cmd = argv[1];
     try {
-        const int n = std::atoi(argv[2]);
-        hpnc::write_matrix_market(argv[3], hpnc::poisson2d(n));
+        if (cmd == "poisson-mtx" && argc == 4) {
+            const int n = std::atoi(argv[2]);
+            hpnc::write_matrix_market(argv[3], hpnc::poisson2d(n));
+            return 0;
+        }
+        if (cmd == "stream" && argc <= 4) return run_stream(argc, argv);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "hpnc: %s\n", e.what());
         return 1;
     }
-    return 0;
+    return usage();
 }
