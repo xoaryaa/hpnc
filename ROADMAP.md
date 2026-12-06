@@ -32,7 +32,7 @@ where memory faults corrupt model weights; here the same question is asked of an
 
 ## Phase 3: resilience to silent data corruption
 
-- [ ] Bit-flip utility for doubles and an injection configuration (location, iteration, bit, seed)
+- [x] Bit-flip utility for doubles and an injection configuration (location, iteration, bit, seed)
 - [ ] Injection hooks inside CG: flip one bit in one entry of q = Ap, or of p, r or x, at a chosen iteration
 - [ ] Experiment sweep over bit position, iteration, location and seed, classifying each run as
       converged correctly, converged late, silently wrong (recursive residual below tolerance but true
