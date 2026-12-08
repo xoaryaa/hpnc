@@ -57,8 +57,9 @@ int main(int argc, char** argv) {
     const std::string cmd = argv[1];
     try {
         if (cmd == "poisson-mtx" && argc == 4) {
-            const int n = std::atoi(argv[2]);
-            hpnc::write_matrix_market(argv[3], hpnc::poisson2d(n));
+            const long long n = parse_positive(argv[2], "N");
+            if (n > 20724) throw std::invalid_argument("bad N: at most 20724 (5N^2 nonzeros must fit in an int)");
+            hpnc::write_matrix_market(argv[3], hpnc::poisson2d(static_cast<int>(n)));
             return 0;
         }
         if (cmd == "stream" && argc <= 4) return run_stream(argc, argv);
