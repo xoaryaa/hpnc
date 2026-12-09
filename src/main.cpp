@@ -1,8 +1,8 @@
+#include "hpnc/cli.hpp"
 #include "hpnc/mmio.hpp"
 #include "hpnc/poisson.hpp"
 #include "hpnc/stream.hpp"
 #include <cstdio>
-#include <cstdlib>
 #include <exception>
 #include <stdexcept>
 #include <string>
@@ -29,9 +29,8 @@ static int usage() {
 
 // Parses a positive integer argument; rejects trailing junk, zero and negatives.
 static long long parse_positive(const char* s, const char* what) {
-    char* end = nullptr;
-    const long long v = std::strtoll(s, &end, 10);
-    if (end == s || *end != '\0' || v <= 0) throw std::invalid_argument(std::string("bad ") + what + ": " + s);
+    const long long v = hpnc::parse_int(s, what);
+    if (v <= 0) throw std::invalid_argument(std::string("bad ") + what + ": '" + s + "'");
     return v;
 }
 
