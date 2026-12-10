@@ -36,11 +36,11 @@ build/omp/hpnc poisson-mtx 8 A.mtx && python3 scripts/check_poisson.py A.mtx 8
 
 `hpnc stream [N [REPS]]` runs STREAM-style copy (`c = a`) and triad (`a = b + 3c`) kernels on
 three arrays of N doubles (default 2^25, about 268 MB each, well beyond the last-level cache) and
-prints one CSV row with the best bandwidth over REPS repetitions (default 10). The thread count
-comes from `OMP_NUM_THREADS`, so a scaling sweep is:
+prints a CSV row with the best bandwidth over REPS repetitions (default 10). The thread count
+comes from `OMP_NUM_THREADS`; `--threads` sweeps several counts in one run, one row each:
 
 ```sh
-for t in 1 2 4 8; do OMP_NUM_THREADS=$t build/omp/hpnc stream | tail -n 1; done
+build/omp/hpnc stream --threads 1,2,4,8
 ```
 
 The triad bandwidth is the memory roof for the roofline model of SpMV.
