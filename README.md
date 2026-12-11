@@ -13,6 +13,7 @@ Requires a C++17 compiler (GCC or Clang) and GNU make.
 make              # OpenMP build  -> build/omp/hpnc
 make OPENMP=0     # serial build  -> build/serial/hpnc
 make test         # build and run the unit tests (also accepts OPENMP=0)
+make test SANITIZE=1   # same, under AddressSanitizer + UndefinedBehaviorSanitizer
 make clean
 ```
 
@@ -20,7 +21,11 @@ make clean
 implemented yet and does not fail the run. `build/omp/run_tests <substring>` runs a subset.
 Extra compiler flags can be passed on the command line, e.g. `make CXXFLAGS="-O3 -Werror"`;
 the required flags are always added. Every push to `main` is built and tested with warnings as
-errors (GCC with and without OpenMP, Clang serial) by `.github/workflows/ci.yml`.
+errors (GCC with and without OpenMP, Clang serial, GCC serial with sanitizers) by
+`.github/workflows/ci.yml`. The sanitizer build lives in its own directory (`build/omp-san`,
+`build/serial-san`) and stops at the first out-of-bounds access, use of freed memory, signed
+overflow or similar error, so an indexing bug in a CSR kernel fails the tests instead of
+silently returning a wrong number.
 
 ## Debugging the matrix
 

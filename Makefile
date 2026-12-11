@@ -1,8 +1,10 @@
 # Build:  make            (OpenMP on)
 #         make OPENMP=0   (serial build)
 # Tests:  make test [OPENMP=0]
+#         make test SANITIZE=1   (AddressSanitizer + UBSan, separate build dir)
 # Extra flags on the command line are kept: make CXXFLAGS="-O3 -Werror"
 OPENMP   ?= 1
+SANITIZE ?= 0
 CXXFLAGS ?= -O2 -g
 override CXXFLAGS += -std=c++17 -Wall -Wextra -Wpedantic -Iinclude
 ifeq ($(OPENMP),1)
@@ -12,6 +14,13 @@ ifeq ($(OPENMP),1)
 else
   override CXXFLAGS += -Wno-unknown-pragmas   # omp pragmas are ignored in the serial build
   BUILD    := build/serial
+endif
+ifeq ($(SANITIZE),1)
+  # Any sanitizer report aborts the run, so `make test` fails on it.
+  SAN := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+  override CXXFLAGS += $(SAN)
+  override LDFLAGS  += $(SAN)
+  BUILD    := $(BUILD)-san
 endif
 
 LIB_SRC  := $(filter-out src/main.cpp,$(wildcard src/*.cpp))
