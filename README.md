@@ -27,6 +27,13 @@ errors (GCC with and without OpenMP, Clang serial, GCC serial with sanitizers) b
 overflow or similar error, so an indexing bug in a CSR kernel fails the tests instead of
 silently returning a wrong number.
 
+## Build and machine info
+
+`hpnc info` (or plain `hpnc`) prints, as key,value CSV, the git commit the binary was built from
+(with `-dirty` if there were uncommitted changes), the compiler version, the OpenMP version (or
+`off`), the CPU model, the logical CPU count and the default OpenMP thread count. Saved next to
+a set of benchmark results, it ties each number to the build and machine that produced it.
+
 ## Debugging the matrix
 
 `hpnc poisson-mtx N FILE` writes the Poisson matrix in Matrix Market format, and

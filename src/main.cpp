@@ -1,10 +1,13 @@
 #include "hpnc/cli.hpp"
+#include "hpnc/csv.hpp"
 #include "hpnc/mmio.hpp"
 #include "hpnc/poisson.hpp"
+#include "hpnc/runinfo.hpp"
 #include "hpnc/scaling.hpp"
 #include "hpnc/stream.hpp"
 #include <cstdio>
 #include <exception>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -22,7 +25,7 @@ static int max_threads() {
 
 static int usage() {
     std::fprintf(stderr,
-                 "usage: hpnc                      print build info\n"
+                 "usage: hpnc [info]               build and machine info (key,value CSV)\n"
                  "       hpnc poisson-mtx N FILE   write poisson2d(N) to FILE (Matrix Market)\n"
                  "       hpnc stream [N [REPS]] [--threads 1,2,4]\n"
                  "                                 STREAM copy/triad bandwidth, one CSV row per thread\n"
@@ -56,17 +59,18 @@ static int run_stream(int argc, char** argv) {
     return 0;
 }
 
+// Build and machine description as key,value CSV, to keep next to results.
+static int run_info() {
+    hpnc::CsvWriter out(std::cout, {"key", "value"});
+    for (const auto& kv : hpnc::run_info()) out.row({kv.first, kv.second});
+    return 0;
+}
+
 int main(int argc, char** argv) {
-    if (argc == 1) {
-#ifdef _OPENMP
-        std::printf("hpnc: OpenMP enabled, max threads = %d\n", max_threads());
-#else
-        std::printf("hpnc: serial build (OpenMP disabled)\n");
-#endif
-        return 0;
-    }
+    if (argc == 1) return run_info();
     const std::string cmd = argv[1];
     try {
+        if (cmd == "info" && argc == 2) return run_info();
         if (cmd == "poisson-mtx" && argc == 4) {
             const long long n = parse_positive(argv[2], "N");
             if (n > 20724) throw std::invalid_argument("bad N: at most 20724 (5N^2 nonzeros must fit in an int)");

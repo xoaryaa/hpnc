@@ -35,6 +35,15 @@ $(BUILD)/hpnc: $(BUILD)/src/main.o $(LIB_OBJ)
 $(BUILD)/run_tests: $(TEST_OBJ) $(LIB_OBJ)
 	$(CXX) $(LDFLAGS) -o $@ $^
 
+# The commit is compiled into runinfo.o (reported by `hpnc info`); the stamp
+# file changes only when the commit or dirty state does, so builds stay incremental.
+GIT_REV := $(shell git describe --always --dirty 2>/dev/null || echo unknown)
+$(BUILD)/git_rev: FORCE
+	@mkdir -p $(dir $@)
+	@echo '$(GIT_REV)' | cmp -s - $@ || echo '$(GIT_REV)' > $@
+$(BUILD)/src/runinfo.o: $(BUILD)/git_rev
+$(BUILD)/src/runinfo.o: override CXXFLAGS += -DHPNC_GIT_REV='"$(GIT_REV)"'
+
 $(BUILD)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
@@ -46,4 +55,4 @@ clean:
 	rm -rf build
 
 -include $(wildcard $(BUILD)/*/*.d)
-.PHONY: all test clean
+.PHONY: all test clean FORCE
