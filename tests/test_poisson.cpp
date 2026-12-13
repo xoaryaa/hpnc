@@ -1,16 +1,12 @@
 #include "test.hpp"
+#include "dense.hpp"
 #include "hpnc/poisson.hpp"
+#include <cmath>
 #include <stdexcept>
 #include <vector>
 
-using Dense = std::vector<std::vector<double>>;
-
-static Dense to_dense(const hpnc::CsrMatrix& A) {
-    Dense D(A.nrows, std::vector<double>(A.ncols, 0.0));
-    for (int i = 0; i < A.nrows; ++i)
-        for (int k = A.row_ptr[i]; k < A.row_ptr[i + 1]; ++k) D[i][A.col_idx[k]] = A.vals[k];
-    return D;
-}
+using test::Dense;
+using test::to_dense;
 
 TEST(poisson2d_n1_and_n2_exact) {
     CHECK(to_dense(hpnc::poisson2d(1)) == Dense{{4}});
@@ -36,6 +32,29 @@ TEST(poisson2d_structure) {
                 if (i > 0) CHECK(D[k][k - n] == -1.0);
                 if (i < n - 1) CHECK(D[k][k + n] == -1.0);
                 for (int m = 0; m < n * n; ++m) CHECK(D[k][m] == D[m][k]);  // symmetric
+            }
+    }
+}
+
+// The discrete sine modes v(i, j) = sin((i+1) p pi h) sin((j+1) q pi h) are the
+// eigenvectors of the 5-point Laplacian, with eigenvalue
+// 4 sin^2(p pi h / 2) + 4 sin^2(q pi h / 2) (docs/notes/poisson2d.md). A wrong
+// neighbour or a missing boundary term breaks this for some mode.
+TEST(poisson2d_sine_modes_are_eigenvectors) {
+    const double pi = std::acos(-1.0);
+    for (int n : {1, 2, 3, 5, 8}) {
+        const Dense D = to_dense(hpnc::poisson2d(n));
+        const double h = 1.0 / (n + 1);
+        for (int p = 1; p <= n; ++p)
+            for (int q = 1; q <= n; ++q) {
+                std::vector<double> v(n * n);
+                for (int i = 0; i < n; ++i)
+                    for (int j = 0; j < n; ++j)
+                        v[i * n + j] = std::sin((i + 1) * p * pi * h) * std::sin((j + 1) * q * pi * h);
+                const double sp = std::sin(p * pi * h / 2), sq = std::sin(q * pi * h / 2);
+                const double lambda = 4 * sp * sp + 4 * sq * sq;
+                const std::vector<double> Av = test::dense_matvec(D, v);
+                for (int k = 0; k < n * n; ++k) CHECK_NEAR(Av[k], lambda * v[k], 1e-12);
             }
     }
 }
