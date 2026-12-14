@@ -57,9 +57,18 @@ build/omp/hpnc stream --threads 1,2,4,8
 
 The triad bandwidth is the memory roof for the roofline model of SpMV.
 
+`scripts/plot_scaling.py` plots any CSV columns against its `threads` column (needs Python 3 with
+matplotlib); `--ideal` adds perfect-scaling reference lines, and several files (say, two machines)
+share one figure:
+
+```sh
+build/omp/hpnc stream --threads 1,2,4,8 > stream.csv
+python3 scripts/plot_scaling.py stream.csv -o stream.png --ideal
+```
+
 ## Layout
 
 - `include/hpnc/` – public headers
 - `src/` – library sources and the `hpnc` driver (`src/main.cpp`)
-- `scripts/` – Python helpers (scipy cross-check)
+- `scripts/` – Python helpers (scipy cross-check, scaling plots)
 - `tests/` – unit tests (`TEST`, `CHECK`, `CHECK_NEAR` from `tests/test.hpp`)
